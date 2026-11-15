@@ -1,0 +1,35 @@
+schema: spec-driven
+
+# Project context
+# NOTE: `sdd-api` holds the shared, API-agnostic standards. Each API repo fills in its own
+# local docs/data-model.md (its config, resources and persistence), its OpenAPI spec and its
+# own README; this block references the shared sources instead of duplicating content here.
+context: |
+  Project specs (single source of truth): All artifact creation and implementation MUST follow
+  the project's technical context in docs/ and ai-specs/. Read and apply these when creating or
+  implementing:
+  - docs/base-standards.md — core principles, TDD, language standards, python-API architecture, links
+  - docs/api-standards.md — OpenAPI contract, bootstrap/entrypoints, handlers/services/adapters, config, logging, health/metrics, statelessness, persistence, testing, security
+  - docs/infrastructure-standards.md — container image, gunicorn/uvicorn runtime, orchestration and probes, secrets, CI/CD
+  - docs/data-model.md — this API's configuration, resources and persistence model (local per API)
+  - <api_package>/swagger/api.yaml — the API's OpenAPI contract (local per API)
+  - docs/documentation-standards.md — docs structure and maintenance
+  For implementation: adopt the api-developer agent from ai-specs/agents/api-developer.md. Use
+  ai-specs/skills/ for workflow guidance when applicable.
+
+# Per-artifact rules.
+# NOTE: openspec 1.5.0 keys rules by artifact id (proposal/design/specs/tasks) — there is no
+# `_global` bucket. The "read base-standards + api-standards first" rule is repeated per artifact.
+rules:
+  proposal:
+    - Read and apply docs/base-standards.md and docs/api-standards.md before writing.
+    - Frame Why/What/Impact around the HTTP contract (resources, operations, status codes, auth) and state whether the change is additive or breaking (new major base path).
+  design:
+    - Read docs/base-standards.md and docs/api-standards.md; adopt guidelines from ai-specs/agents/api-developer.md.
+    - Justify decisions against api-standards rules (spec-first, thin handlers, framework-free services, adapters behind Protocols, statelessness, secrets via environment only, Problem Details errors).
+  specs:
+    - Read docs/base-standards.md and docs/api-standards.md; use docs/data-model.md and the OpenAPI spec for resource/persistence consistency.
+    - Write testable SHALL/MUST requirements, each with at least one WHEN/THEN scenario expressed as an HTTP request and its expected status code and body.
+  tasks:
+    - Read docs/base-standards.md and docs/openspec-tasks-mandatory-steps.md.
+    - Include the mandatory steps in order: feature branch (Step 0), OpenAPI contract update when the HTTP surface changes, failing test first (TDD), tests + spec validation + operation resolution, manual local server run with HTTP calls, docs update.
